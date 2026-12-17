@@ -75,6 +75,13 @@ On first launch the clock appears near the top-right of the screen and the
 notepad near the bottom-right. Starting either one again while it is already
 running simply brings it forward.
 
+On a Wayland desktop with XWayland available, both scripts automatically start
+through XWayland (`GDK_BACKEND=x11`) so the widgets stay out of the taskbar and
+window list and keep their saved position. Native Wayland does not let GTK
+clients set skip-taskbar hints or move windows, so without XWayland the windows
+are compositor-positioned and may appear in the taskbar. Set `GDK_BACKEND` in
+the environment if you want to override this choice.
+
 ## Controls
 
 | Action | How |

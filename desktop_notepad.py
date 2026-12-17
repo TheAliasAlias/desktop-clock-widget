@@ -20,6 +20,19 @@ import os
 import sys
 import warnings
 
+# Cinnamon's Wayland session does not let GTK clients set skip-taskbar hints
+# or position native Wayland windows, so the widgets show in the taskbar and
+# lose their saved position. Use XWayland when it is available.
+if (
+    not os.environ.get("GDK_BACKEND")
+    and (
+        os.environ.get("XDG_SESSION_TYPE", "").lower() == "wayland"
+        or os.environ.get("WAYLAND_DISPLAY")
+    )
+    and os.environ.get("DISPLAY")
+):
+    os.environ["GDK_BACKEND"] = "x11"
+
 import gi
 
 gi.require_version("Gtk", "3.0")
@@ -449,8 +462,10 @@ class NotepadWidget(Gtk.Window):
         return True
 
     def _on_configure(self, _widget: Gtk.Widget, event: Gdk.EventConfigure) -> bool:
-        self.cfg["x"] = int(event.x)
-        self.cfg["y"] = int(event.y)
+        display = Gdk.Display.get_default()
+        if display is None or display.get_name() != "wayland":
+            self.cfg["x"] = int(event.x)
+            self.cfg["y"] = int(event.y)
         self.cfg["width"] = int(event.width)
         self.cfg["height"] = int(event.height)
         self._schedule_save()
